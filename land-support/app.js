@@ -12,7 +12,7 @@ if(window.L){
 function setConsult(area='',lot=''){
  const subject='【土地フル合同会社】相続した土地の位置調査についてのご相談';
  const body='土地フル合同会社 ご担当者様\n\n土地の所在：'+(currentTown?currentTown.fullName:'福島県石川郡')+' '+area+'\n地番：'+lot+'\n\nご相談内容：\n\nお名前：\nご連絡先：';
- $('consult').href='mailto:totifuru@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+ $('consult').href='mailto:info@totifuru.co.jp?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 }
 function clearSelection(){selected=null;if(layer){layer.remove();layer=null;}$('download').hidden=true;$('gsi').hidden=true;$('selected').textContent='土地はまだ選択されていません。';$('map-caption').textContent=(currentTown?currentTown.fullName:'石川郡')+'周辺の背景地図です。検索した土地の位置ではありません。';}
 function fillAreas(filter=''){
