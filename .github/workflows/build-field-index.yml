@@ -1,0 +1,27 @@
+name: Build field index
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-field-index.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate index
+        run: python3 land-support/build-field-index.py
+
+      - name: Save index
+        uses: actions/upload-artifact@v4
+        with:
+          name: field-area-index
+          path: land-support/field-area-index.json
+          if-no-files-found: error
