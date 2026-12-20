@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#174d3b">
-<meta name="apple-mobile-web-app-title" content="土地フル土地相談">
-<title>土地フル かんたん土地相談｜土地フル合同会社</title>
-<meta name="description" content="福島県版の試作・登録済み地域の土地の地番・概算面積・標高を確認し、土地活用の無料相談ができるWebアプリです。">
+<meta name="apple-mobile-web-app-title" content="土地フル地番検索">
+<title>福島県版 かんたん公図・地番検索｜土地フル合同会社</title>
+<meta name="description" content="福島県内59市町村を対象に、地番や現在地から土地を探し、参考筆形状・概算面積・標高を確認できるWebアプリです。土地活用の無料相談にも対応します（試験運用・未収録の筆あり）。">
 <link rel="canonical" href="https://totifuru.co.jp/land-support/land-consult-fukushima.html">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" href="land-consult-icon-192.png">
 <link rel="apple-touch-icon" href="land-consult-icon-192.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="土地フル かんたん土地相談">
-<meta property="og:description" content="福島県版の試作・登録済み地域の土地を調べて、活用の可能性を考える。無料・会員登録不要。">
+<meta property="og:title" content="福島県版 かんたん公図・地番検索">
+<meta property="og:description" content="地番や現在地から土地を探す。土地の場所を知り、これからの活用を考える。無料・会員登録不要。">
 <meta property="og:url" content="https://totifuru.co.jp/land-support/land-consult-fukushima.html">
 <meta property="og:image" content="https://totifuru.co.jp/land-support/land-consult-icon-512.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
@@ -22,16 +22,16 @@
 </style>
 </head>
 <body>
-<header><div style="display:flex;align-items:center;gap:12px"><img src="land-consult-icon-192.png" width="56" height="56" alt="" style="border-radius:12px;border:1px solid #ffffff55;flex:none"><div><div class="brand">土地フル合同会社</div><h1>土地フル かんたん土地相談</h1></div></div><p>お持ちの土地、どう活かせるか一緒に考えませんか。</p></header>
+<header><div style="display:flex;align-items:center;gap:12px"><img src="land-consult-icon-192.png" width="56" height="56" alt="" style="border-radius:12px;border:1px solid #ffffff55;flex:none"><div><div class="brand">土地フル合同会社</div><h1>福島県版 かんたん公図・地番検索</h1></div></div><p>地番や現在地から土地を探す。<br>土地の場所を知り、これからの活用を考える。</p></header>
 <main>
-<p class="small">福島県版・試験運用（59市町村登録予定）｜<span id="coverage">石川郡5町村のみ登録済み</span><br>土地を選び、使い道を選ぶだけ。目的が決まっていなくてもご相談いただけます。</p>
-<nav class="steps" aria-label="相談の手順">
-<button type="button" data-step="1" aria-current="step"><span>1</span>土地選択</button>
+<p class="small">福島県内59市町村対象・試験運用｜<span id="coverage">登録状況を確認中</span><br>表示される筆形状は位置確認の参考であり、正式な公図や確定境界を証明するものではありません。</p>
+<nav class="steps" aria-label="土地検索・活用の手順">
+<button type="button" data-step="1" aria-current="step"><span>1</span>公図・地番検索</button>
 <button type="button" data-step="2"><span>2</span>利用目的</button>
 <button type="button" data-step="3"><span>3</span>無料相談</button>
 </nav>
 <section class="card" id="step1" aria-labelledby="heading1">
-<h2 id="heading1" tabindex="-1">1. 土地を選びましょう</h2>
+<h2 id="heading1" tabindex="-1">1. 土地を探しましょう</h2>
 <p>現在地または地番から土地を探し、地図上の土地をタップしてください。複数の土地も選べます。</p>
 <div class="row"><button id="gps">◎ 現在地から探す</button><button id="near" class="alt">地図周辺の地番を表示</button></div>
 <details open><summary>市町村・地番から探す</summary><label>市町村<select id="town"></select></label><label>大字・字の絞り込み<input id="filter" placeholder="例：長久保"></label><label>大字・字<select id="area"></select></label><div class="row"><input id="lot" placeholder="地番（任意）" aria-label="地番"><button id="search" class="alt">地番を検索</button></div><p id="searchMode" class="small" aria-live="polite">地番が未入力の場合は、現在の地図範囲を検索します。</p><div id="matches"></div></details>
@@ -240,7 +240,7 @@ init();
  const url="https://totifuru.co.jp/land-support/land-consult-fukushima.html";
  const status=document.getElementById('distStatus');
  document.getElementById('distShare').addEventListener('click',async()=>{
-   if(navigator.share){try{await navigator.share({title:'土地フル かんたん土地相談',url});return;}catch(e){if(e.name==='AbortError')return;}}
+   if(navigator.share){try{await navigator.share({title:'福島県版 かんたん公図・地番検索',url});return;}catch(e){if(e.name==='AbortError')return;}}
    try{await navigator.clipboard.writeText(url);status.textContent='アプリのURLをコピーしました。';}catch(e){status.textContent='こちらのURLをコピーしてください：'+url;}
  });
 })();
