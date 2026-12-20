@@ -153,7 +153,7 @@ section[aria-label="アプリの共有"]{max-width:840px}
  <div id="map" aria-label="土地選択地図"></div><div class="map-actions"><button id="nearMap" type="button" class="next" style="margin-top:0">この地図の地番を表示する</button><a id="mapSelectionLink" class="map-selection-link" href="#selectedPanel">選んだ土地（0件） ↓</a></div><p class="map-note">地図を移動・拡大して目的の土地を見つけたら、このボタンを押してください。地図の位置は変わりません。</p><p class="status" id="status" role="status" aria-live="polite">準備中</p>
 
  <div class="map-legend" aria-label="地図の凡例"><span><i class="swatch swatch-parcel" aria-hidden="true"></i>参考筆形状</span><span><i class="swatch swatch-selected" aria-hidden="true"></i>選択中の土地</span><span><i class="swatch swatch-location" aria-hidden="true"></i>現在地・測位誤差</span></div>
- <p class="map-note">緑色の筆形状をタップすると選択（オレンジ色）、もう一度タップすると解除します。</p>
+ <p class="map-note">地図を拡大すると地番が表示されます。緑色の筆形状をタップすると選択（オレンジ色）、もう一度タップすると解除します。</p>
  <p class="legal-note">表示される筆形状は位置確認の参考であり、正式な公図や確定境界を証明するものではありません。</p>
 </div>
 <div class="search-panel" role="region" aria-labelledby="heading1">
@@ -273,7 +273,22 @@ const style=r=>chosen.has(r.keyid)?{color:'#c06a16',weight:3,fillColor:'#efb24b'
 function toggle(r){if(demBusy||making){status('資料作成中は選択を変更できません。');return;}if(chosen.has(r.keyid))chosen.delete(r.keyid);else chosen.set(r.keyid,r);resetDem();update();}
 async function loadChunk(town,a,part=a){if(cache.has(part.id))return cache.get(part.id);const data=await new Promise((resolve,reject)=>{const s=document.createElement('script');let timer;const clean=()=>{clearTimeout(timer);s.remove();window.receiveLandChunk=()=>{};};window.receiveLandChunk=d=>{if(d.id!==part.id||d.code!==town.code)return;clean();resolve(d);};s.onerror=()=>{clean();reject(Error(a.label+'の読み込み失敗'));};timer=setTimeout(()=>{clean();reject(Error(a.label+'の読み込み時間切れ'));},20000);s.src=town.dataPath?fukuChunkURL(part.id):'data-five/'+encodeURIComponent(part.id)+'.js?v='+encodeURIComponent(base.version);document.body.append(s);});if(data.features.length!==part.count)throw Error('地区件数不一致');const rs=data.features.map((f,i)=>{const r=LandCore.classify(f,town.code);if(r.reason||r.area!==a.label)throw Error('地区データの照合失敗');return {...r,town,keyid:part.id+':'+i,bbox:bounds(f.geometry)};});cache.set(part.id,rs);if(cache.size>6)cache.delete(cache.keys().next().value);return rs;}
 async function load(town,a,q=''){if(!a.parts)return loadChunk(town,a);if(!q&&a.count>2500)throw Error('この地区は筆が多いため、地番を入力するか、地図を拡大して周辺の地番を表示してください。');let rs=[];for(const part of a.parts){const rows=await loadChunk(town,a,part);rs.push(...(q?rows.filter(r=>r.key===q):rows));if(rs.length>2500)throw Error('該当筆が多すぎます。地図から検索してください。');}return rs;}
-function draw(rs){layer.clearLayers();const seen=new Set();for(const r of [...rs,...chosen.values()]){if(seen.has(r.keyid))continue;seen.add(r.keyid);const l=L.geoJSON(r.feature,{style:style(r)});l.eachLayer(x=>{x._record=r;x.on('click',()=>toggle(r));const label=document.createElement('span');label.textContent=r.lot;x.bindTooltip(label,{permanent:map.getZoom()>=17,direction:'center',className:'lotlabel',interactive:false});layer.addLayer(x);});}}
+// 地番は十分に拡大した場合のみ表示（筆形状・選択状態は維持）。
+const PARCEL_LABEL_MIN_ZOOM=19;
+let parcelLabelMap=null;
+function syncParcelLabels(){
+  if(!map||!layer)return;
+  const show=map.getZoom()>=PARCEL_LABEL_MIN_ZOOM;
+  layer.eachLayer(x=>{
+    if(!x._record)return;
+    if(!show){if(x.getTooltip())x.unbindTooltip();return;}
+    if(!x.getTooltip()){
+      const label=document.createElement('span');label.textContent=x._record.lot;
+      x.bindTooltip(label,{permanent:true,direction:'center',className:'lotlabel',interactive:false});
+    }
+  });
+}
+function draw(rs){layer.clearLayers();const seen=new Set();for(const r of [...rs,...chosen.values()]){if(seen.has(r.keyid))continue;seen.add(r.keyid);const l=L.geoJSON(r.feature,{style:style(r)});l.eachLayer(x=>{x._record=r;x.on('click',()=>toggle(r));layer.addLayer(x);});}if(parcelLabelMap!==map){map.on('zoomend',syncParcelLabels);parcelLabelMap=map;}syncParcelLabels();}
 function fillAreas(){const t=cat.towns.find(t=>t.code===val('town'));if(!t)return;const f=normal(val('filter'));$('area').replaceChildren(...t.areas.filter(a=>normal(a.label).includes(f)).map(a=>new Option(a.label,a.id)));}
 async function run(fn){if(loading)return;loading=true;for(const id of ['near','nearMap','search','gps','town','area','filter','lot'])$(id).disabled=true;try{await fn();}catch(e){status(e.message);}finally{loading=false;for(const id of ['near','nearMap','search','gps','town','area','filter','lot'])$(id).disabled=false;}}
 async function near(){if(!index){status('周辺自動検索用の索引が未設置です。市町村・大字字から検索してください。');return;}if(map.getZoom()<15){status('地図を拡大してから周辺表示を押してください。');return;}const center=map.getCenter(),zoom=map.getZoom(),b=box(map.getBounds().pad(.08)),hits=[];for(const t of cat.towns){if(!overlap(t.bbox,b))continue;for(const a of t.areas){if(a.parts){for(const p of a.parts)if(overlap(p.bbox,b))hits.push([t,a,p]);}else if(index.areas[a.id]&&overlap(index.areas[a.id],b))hits.push([t,a,a]);}}if(hits.length>35){status('表示範囲が広すぎます。拡大してください。');return;}let rs=[];status('周辺の筆データを読み込んでいます…');for(const [t,a,p] of hits){rs.push(...(await loadChunk(t,a,p)).filter(r=>overlap(r.bbox,b)));if(rs.length>2500){status('筆数が多いため、さらに拡大してください。');return;}}if(map.getZoom()!==zoom||map.getCenter().distanceTo(center)>1){status('検索中に地図が移動しました。この地図の地番を表示するボタンをもう一度押してください。');return;}draw(rs);status(rs.length?`周辺の候補 ${rs.length}件。地図をタップして選択してください。`:'収録範囲内に表示候補がありません。未収録・任意座標などの可能性があります。');}
